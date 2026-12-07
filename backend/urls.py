@@ -1,4 +1,7 @@
+"""URL routing configuration for the personnel and statistics API endpoints."""
+
 from django.urls import path
+
 from .views import PersonnelView, StatisticsView
 
 urlpatterns = [
