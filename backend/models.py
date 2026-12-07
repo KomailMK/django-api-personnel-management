@@ -1,3 +1,6 @@
+import math
+
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -9,6 +12,30 @@ class Person(models.Model):
     face_encoding = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        super().clean()
+        if isinstance(self.name, str):
+            self.name = self.name.strip()
+        if isinstance(self.department, str):
+            self.department = self.department.strip()
+
+        errors = {}
+        if not self.name:
+            errors['name'] = 'Name cannot be blank.'
+        if not self.department:
+            errors['department'] = 'Department cannot be blank.'
+
+        if not isinstance(self.face_encoding, list) or not self.face_encoding:
+            errors['face_encoding'] = 'Face encoding must be a non-empty list of numbers.'
+        elif any(
+            isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val)
+            for val in self.face_encoding
+        ):
+            errors['face_encoding'] = 'All face encoding values must be finite numbers.'
+
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return f"{self.name} - {self.department}"
