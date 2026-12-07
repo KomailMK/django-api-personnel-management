@@ -4,7 +4,15 @@ from django.urls import path
 
 from . import views
 
-urlpatterns = [
+PERSONNEL_PATTERNS = [
     path('personnel/', views.PersonnelView.as_view(), name='personnel-list'),
+]
+
+STATISTICS_PATTERNS = [
     path('statistics/', views.StatisticsView.as_view(), name='statistics'),
+]
+
+urlpatterns = [
+    *PERSONNEL_PATTERNS,
+    *STATISTICS_PATTERNS,
 ]
