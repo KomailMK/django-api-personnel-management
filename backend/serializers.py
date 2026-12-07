@@ -41,3 +41,12 @@ class PersonSerializer(serializers.ModelSerializer):
                 )
             normalized.append(float(item))
         return normalized
+
+
+class PersonSummarySerializer(serializers.ModelSerializer):
+    """Lightweight read-only serializer excluding biometric face_encoding vectors."""
+
+    class Meta:
+        model = Person
+        fields = ['id', 'name', 'department', 'created_at']
+        read_only_fields = fields
