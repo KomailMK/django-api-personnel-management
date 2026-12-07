@@ -5,6 +5,8 @@ from django.db import models
 
 
 class Person(models.Model):
+    """Registered personnel record with an associated biometric face encoding."""
+
     name = models.CharField(max_length=255)
     department = models.CharField(max_length=100, db_index=True)
     # Storing the face encoding as a JSON array
@@ -12,6 +14,14 @@ class Person(models.Model):
     face_encoding = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def encoding_dimension(self) -> int:
+        return len(self.face_encoding) if isinstance(self.face_encoding, list) else 0
+
+    @property
+    def display_label(self) -> str:
+        return f"{self.name} ({self.department})"
 
     def clean(self):
         super().clean()
