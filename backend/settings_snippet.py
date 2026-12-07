@@ -31,7 +31,8 @@ MIDDLEWARE = [
     # ... existing middleware
 ]
 
-# 4. CORS Settings (Allow React frontend)
+# 4. CORS Settings (Allow React frontend; comma-separated override via env)
+_raw_cors_origins = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:3000')
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
+    origin.strip() for origin in _raw_cors_origins.split(',') if origin.strip()
 ]
