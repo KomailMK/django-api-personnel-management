@@ -6,10 +6,16 @@ from .models import Person
 
 
 class PersonSerializer(serializers.ModelSerializer):
+    """Serializer for creating and retrieving personnel records with face encodings."""
+
     class Meta:
         model = Person
         fields = ['id', 'name', 'department', 'face_encoding', 'created_at']
         read_only_fields = ['id', 'created_at']
+        extra_kwargs = {
+            'name': {'allow_blank': False, 'trim_whitespace': True},
+            'department': {'allow_blank': False, 'trim_whitespace': True},
+        }
 
     def validate_name(self, value: str) -> str:
         cleaned = value.strip()
