@@ -4,6 +4,16 @@ from django.core.exceptions import ValidationError
 from django.db import models
 
 
+class PersonQuerySet(models.QuerySet):
+    """Reusable query helpers for filtering personnel records."""
+
+    def for_department(self, department: str):
+        return self.filter(department__iexact=department.strip())
+
+    def created_between(self, start, end):
+        return self.filter(created_at__gte=start, created_at__lt=end)
+
+
 class Person(models.Model):
     """Registered personnel record with an associated biometric face encoding."""
 
@@ -14,6 +24,8 @@ class Person(models.Model):
     face_encoding = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = PersonQuerySet.as_manager()
 
     @property
     def encoding_dimension(self) -> int:
