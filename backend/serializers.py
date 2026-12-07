@@ -1,3 +1,5 @@
+import math
+
 from rest_framework import serializers
 
 from .models import Person
@@ -20,3 +22,16 @@ class PersonSerializer(serializers.ModelSerializer):
         if not cleaned:
             raise serializers.ValidationError('Department cannot be blank.')
         return cleaned
+
+    def validate_face_encoding(self, value):
+        if not isinstance(value, list) or not value:
+            raise serializers.ValidationError('Face encoding must be a non-empty list of numbers.')
+
+        normalized = []
+        for idx, item in enumerate(value):
+            if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+                raise serializers.ValidationError(
+                    f'Invalid numeric value at face_encoding index {idx}.'
+                )
+            normalized.append(float(item))
+        return normalized
