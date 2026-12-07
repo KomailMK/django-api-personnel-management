@@ -2,9 +2,9 @@
 
 from django.urls import path
 
-from .views import PersonnelView, StatisticsView
+from . import views
 
 urlpatterns = [
-    path('personnel/', PersonnelView.as_view(), name='personnel-list'),
-    path('statistics/', StatisticsView.as_view(), name='statistics'),
+    path('personnel/', views.PersonnelView.as_view(), name='personnel-list'),
+    path('statistics/', views.StatisticsView.as_view(), name='statistics'),
 ]
