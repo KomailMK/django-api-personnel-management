@@ -36,3 +36,14 @@ _raw_cors_origins = os.getenv('CORS_ALLOWED_ORIGINS', 'http://localhost:3000')
 CORS_ALLOWED_ORIGINS = [
     origin.strip() for origin in _raw_cors_origins.split(',') if origin.strip()
 ]
+
+# 5. Django REST Framework & Timezone Defaults
+USE_TZ = True
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ],
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.JSONParser',
+    ],
+}
