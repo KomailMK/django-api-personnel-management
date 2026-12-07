@@ -10,6 +10,23 @@ from .models import Person
 from .serializers import PersonSerializer
 
 
+def _build_stat_windows(now):
+    """Compute month-to-date, previous-month, and yesterday UTC/local boundaries."""
+    current_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    yesterday_start = (now - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    yesterday_end = yesterday_start + timedelta(days=1)
+    last_month_start = (current_month_start - timedelta(days=1)).replace(day=1)
+    return current_month_start, last_month_start, yesterday_start, yesterday_end
+
+
+def _compute_month_change(current_count: int, previous_count: int) -> float:
+    if previous_count > 0:
+        change = ((current_count - previous_count) / previous_count) * 100.0
+    else:
+        change = 100.0 if current_count > 0 else 0.0
+    return round(change, 1)
+
+
 class PersonnelView(APIView):
     """
     API View to handle personnel data operations.
@@ -22,10 +39,9 @@ class PersonnelView(APIView):
 
     def post(self, request):
         serializer = PersonSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class StatisticsView(APIView):
@@ -34,11 +50,9 @@ class StatisticsView(APIView):
     """
 
     def get(self, request):
-        now = timezone.now()
-        current_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        yesterday_start = (now - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
-        yesterday_end = yesterday_start + timedelta(days=1)
-        last_month_start = (current_month_start - timedelta(days=1)).replace(day=1)
+        current_month_start, last_month_start, yesterday_start, yesterday_end = (
+            _build_stat_windows(timezone.now())
+        )
 
         counts = Person.objects.aggregate(
             total_personnel=Count('id'),
@@ -53,13 +67,10 @@ class StatisticsView(APIView):
             ),
         )
 
-        personnel_this_month = counts['personnel_this_month']
-        personnel_last_month = counts['personnel_last_month']
-
-        if personnel_last_month > 0:
-            month_change = ((personnel_this_month - personnel_last_month) / personnel_last_month) * 100
-        else:
-            month_change = 100 if personnel_this_month > 0 else 0
+        month_change = _compute_month_change(
+            counts['personnel_this_month'],
+            counts['personnel_last_month'],
+        )
 
         # Department breakdown ordered by largest department first
         department_counts = (
@@ -70,9 +81,9 @@ class StatisticsView(APIView):
 
         stats = {
             'total_personnel': counts['total_personnel'],
-            'personnel_this_month': personnel_this_month,
+            'personnel_this_month': counts['personnel_this_month'],
             'personnel_yesterday': counts['personnel_yesterday'],
-            'month_change_percentage': round(month_change, 1),
+            'month_change_percentage': month_change,
             'database_status': 'Connected',
             'department_breakdown': list(department_counts),
         }
