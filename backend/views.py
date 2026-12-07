@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 
 from django.db.models import Count, Q
@@ -8,6 +9,8 @@ from rest_framework.views import APIView
 
 from .models import Person
 from .serializers import PersonSerializer
+
+logger = logging.getLogger(__name__)
 
 
 def _build_stat_windows(now):
@@ -33,14 +36,22 @@ class PersonnelView(APIView):
     """
 
     def get(self, request):
-        personnel = Person.objects.all()
-        serializer = PersonSerializer(personnel, many=True)
+        queryset = Person.objects.only(
+            'id', 'name', 'department', 'face_encoding', 'created_at'
+        ).order_by('-created_at')
+
+        department = request.query_params.get('department')
+        if department:
+            queryset = queryset.filter(department__iexact=department.strip())
+
+        serializer = PersonSerializer(queryset, many=True)
         return Response(serializer.data)
 
     def post(self, request):
         serializer = PersonSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        person = serializer.save()
+        logger.info("Registered personnel id=%s department=%s", person.id, person.department)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
