@@ -1,22 +1,7 @@
-"""URL routing configuration for the personnel and statistics API endpoints."""
+from django.urls import path
+from .views import PersonnelView, StatisticsView
 
-from typing import List
-
-from django.urls import URLPattern, path
-
-from . import views
-
-PERSONNEL_PATTERNS: List[URLPattern] = [
-    path('personnel/', views.PersonnelView.as_view(), name='personnel-list'),
+urlpatterns = [
+    path('personnel/', PersonnelView.as_view(), name='personnel-list'),
+    path('statistics/', StatisticsView.as_view(), name='statistics'),
 ]
-
-STATISTICS_PATTERNS: List[URLPattern] = [
-    path('statistics/', views.StatisticsView.as_view(), name='statistics'),
-]
-
-urlpatterns: List[URLPattern] = [
-    *PERSONNEL_PATTERNS,
-    *STATISTICS_PATTERNS,
-]
-
-__all__ = ['urlpatterns']
